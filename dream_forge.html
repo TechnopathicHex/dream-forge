@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Forge — 4-Stage Cognitive Discovery App</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #08090d;
+    --surface: #11131b;
+    --surface2: #171a24;
+    --border: rgba(255, 255, 255, 0.13);
+    --rim: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --text: #eef1f7;
+    --muted: #94a0b5;
+    --emerald: #34d399;
+    --amber: #f5b952;
+    --violet: #c084fc;
+    --sky: #56ccf2;
+    --font-ui: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Cascadia Code', Consolas, monospace;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    line-height: 1.55;
+    padding: 22px 16px 52px;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald);
+    margin-bottom: 4px;
+  }
+  h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .mode-switch { display: flex; gap: 6px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--rim);
+    padding: 16px 18px;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .sec-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .input, textarea {
+    background: #0a0b10;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 11px;
+    font-size: 13px;
+    font-family: var(--font-ui);
+    outline: none;
+  }
+  .input:focus, textarea:focus { border-color: var(--emerald); }
+  .input.grow { flex: 1; min-width: 180px; }
+  textarea {
+    width: 100%;
+    min-height: 115px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .btn {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-ui);
+  }
+  .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255,255,255,0.32); }
+  .btn.active, .btn-primary {
+    background: var(--emerald);
+    color: #05130d;
+    border-color: var(--emerald);
+    font-weight: 700;
+  }
+  .btn-primary:hover { opacity: 0.92; background: var(--emerald); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .wild-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  @media (max-width: 700px) { .wild-grid { grid-template-columns: 1fr; } }
+  .wild-card {
+    background: #0a0b10;
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    padding: 10px 12px;
+  }
+  .wild-name { font-size: 12.5px; font-weight: 700; color: var(--violet); margin-bottom: 3px; }
+  .wild-mech { font-size: 11.5px; color: var(--muted); }
+
+  .stage-box {
+    border-left: 3px solid var(--st-col, var(--emerald));
+  }
+  .stage-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    color: var(--st-col, var(--emerald));
+  }
+  .status-line {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--amber);
+    margin-top: 8px;
+  }
+  .hidden { display: none !important; }
+  .hint { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Dream Forge // 4-Stage Cognitive Discovery Engine</div>
+      <h1>Overload → REM Dream → Sober Waking Audit</h1>
+      <p class="sub">Runs 3 isolated brain states with shifting temperatures &amp; externally dealt uncorrelated mechanisms.</p>
+    </div>
+    <div class="mode-switch">
+      <button class="btn active" id="mode-relay-btn">📋 Zero-API Relay Mode</button>
+      <button class="btn" id="mode-auto-btn">⚡ Auto API / Local LLM</button>
+    </div>
+  </header>
+
+  <!-- Auto API Config (Hidden in Relay Mode) -->
+  <section class="card hidden" id="api-panel">
+    <div class="sec-head">
+      <span class="sec-title">Local LLM / OpenAI-Compatible Endpoint</span>
+      <div class="row">
+        <button class="btn" data-preset="ollama">Ollama (Local)</button>
+        <button class="btn" data-preset="lmstudio">LM Studio (Local)</button>
+        <button class="btn" data-preset="openrouter">OpenRouter</button>
+      </div>
+    </div>
+    <div class="row">
+      <input id="api-url" class="input grow" value="http://localhost:11434/v1" placeholder="Base URL (e.g. http://localhost:11434/v1)" />
+      <input id="api-model" class="input" style="width:190px;" value="llama3.2" placeholder="Model name" />
+      <input id="api-key" class="input" style="width:190px;" type="password" placeholder="API key (blank for local)" />
+    </div>
+    <div class="hint" style="margin-top:8px; margin-bottom:0;">
+      Note: For Ollama from a local file, run Ollama with <code>OLLAMA_ORIGINS=*</code> (or use <code>dream_forge.py</code> in terminal, which has zero browser CORS limits).
+    </div>
+  </section>
+
+  <!-- Stage 1: Seed & Random Wild-Card Deck -->
+  <section class="card stage-box" style="--st-col: var(--emerald)">
+    <div class="sec-head">
+      <span class="sec-title">Stage 1 · Seed &amp; External Wild-Card Deck (64 Mechanisms)</span>
+      <span class="stage-badge">ZERO CONSTRAINTS</span>
+    </div>
+    <div class="row">
+      <input id="seed-input" class="input grow" value="better local file search without a GPU" placeholder="Type any problem, invention, or curiosity..." />
+      <button class="btn" id="redeal-btn">🎲 Re-Deal 3 Wild Cards</button>
+      <button class="btn btn-primary hidden" id="run-auto-btn">▶ Run All 4 Stages</button>
+      <button class="btn" id="export-md-btn">⬇ Export .md</button>
+    </div>
+    <div class="wild-grid" id="wild-grid"></div>
+    <div id="auto-status" class="status-line hidden"></div>
+  </section>
+
+  <!-- Stage 2: Cognitive Overload -->
+  <section class="card stage-box" style="--st-col: var(--amber)">
+    <div class="sec-head">
+      <span class="sec-title">Stage 2 · Cognitive Saturation / Overload</span>
+      <div class="row">
+        <span class="stage-badge">TEMP 0.40 · NO SOLUTIONS</span>
+        <button class="btn" id="copy-s2-btn">📋 Copy Stage 2 Prompt</button>
+      </div>
+    </div>
+    <p class="hint" id="s2-hint">Copy the Stage 2 prompt into any AI (ChatGPT, Claude, Gemini, or local), then paste its reply below.</p>
+    <textarea id="s2-out" placeholder="Stage 2 overload output appears here (or paste your AI's reply in Relay Mode)..."></textarea>
+  </section>
+
+  <!-- Stage 3: Unfiltered REM Dream -->
+  <section class="card stage-box" style="--st-col: var(--violet)">
+    <div class="sec-head">
+      <span class="sec-title">Stage 3 · Unfiltered REM Dream Collisions (+ / ≠)</span>
+      <div class="row">
+        <span class="stage-badge">TEMP 1.05 · FILTER OFF</span>
+        <button class="btn" id="copy-s3-btn">📋 Copy Stage 3 Prompt</button>
+      </div>
+    </div>
+    <p class="hint" id="s3-hint">Uses your Stage 2 output + the 3 dealt wild-card domains above. Copy, paste into AI, and paste the dream reply below.</p>
+    <textarea id="s3-out" placeholder="Stage 3 dream collisions appear here (or paste your AI's reply in Relay Mode)..."></textarea>
+  </section>
+
+  <!-- Stage 4: Sober Waking Audit -->
+  <section class="card stage-box" style="--st-col: var(--sky)">
+    <div class="sec-head">
+      <span class="sec-title">Stage 4 · Sober Waking Audit (Fresh Skeptical Pass)</span>
+      <div class="row">
+        <span class="stage-badge">TEMP 0.25 · KILL FLUFF</span>
+        <button class="btn" id="copy-s4-btn">📋 Copy Stage 4 Prompt</button>
+      </div>
+    </div>
+    <p class="hint" id="s4-hint">Open a <b>fresh chat</b> so the auditor has zero attachment to the dream, paste Stage 4, and paste the surviving verdict below.</p>
+    <textarea id="s4-out" placeholder="Stage 4 waking audit verdict appears here..."></textarea>
+  </section>
+</div>
+
+<script>
+  const DECK = [
+    ["Physarum slime mold", "reinforces active nutrient tubes and prunes dead paths without a brain"],
+    ["Mantis shrimp cavitation", "collapses superheated water bubbles to generate shockwaves faster than muscle"],
+    ["Japanese wood joinery", "locks load-bearing timbers together with geometry and tension, zero nails"],
+    ["Pipe organ windchests", "routes pressurized air through wooden valves to voice hundreds of pipes at once"],
+    ["Tide-pool evaporation", "concentrates dissolved minerals and traps drifting organisms between tidal cycles"],
+    ["15th-century Karnoffel cards", "uses asymmetric hidden trump hierarchies and table signaling"],
+    ["Orb-weaver spider silk", "tunes radial strand tension to read micro-vibrations and locate prey blindly"],
+    ["Termite mound chimneys", "uses passive thermal convection and porous walls to air-condition underground nests"],
+    ["Whale fall ecology", "recycles one massive pulse of energy through four distinct scavenger eras over decades"],
+    ["Bimetallic thermostat strips", "bonds two metals with different expansion rates so heat bends a physical switch"],
+    ["Cuttlefish chromatophores", "fires muscular pigment sacs in wave interference patterns across living skin"],
+    ["Clockwork escapement wheels", "converts continuous spring torque into discrete, metered ticks"],
+    ["Mycorrhizal forest trading", "exchanges carbon and phosphorus between tree species via fungal threads"],
+    ["Sourdough wild fermentation", "balances competing yeast and bacteria through acidity and feeding rhythms"],
+    ["Sailing tacking upwind", "zigzags at oblique angles using keel lateral resistance to move against the wind"],
+    ["Beavers building leaky dams", "slows fast water into braided wetlands rather than trying to stop flow completely"],
+    ["Kintsugi lacquer repair", "treats fracture lines as structural seams highlighted in gold rather than hidden"],
+    ["Helmholtz acoustic resonators", "cancels or amplifies one exact frequency using cavity volume and neck length"],
+    ["Desert Namib beetle shells", "pairs hydrophilic bumps with waxy troughs to harvest drinking water from fog"],
+    ["Origami Miura-ori folds", "collapses a rigid flat sheet into a compact packet with a single diagonal pull"],
+    ["Geothermal geyser plumbing", "builds subterranean pressure behind a narrow constriction until periodic eruption"],
+    ["Jacquard loom punch cards", "encodes complex woven patterns as binary hole grids guiding warp hooks"],
+    ["Antifragile bone remodeling", "deposits extra calcium specifically along micro-fractures under repeated load"],
+    ["Chladni sand plate nodes", "vibrates a metal plate so loose grains gather strictly along zero-motion lines"],
+    ["Firefly phase-locking", "synchronizes thousands of independent flashers via tiny local reset nudges"],
+    ["Roman pozzolanic concrete", "reacts with seawater infiltration over centuries to grow stronger crystals in cracks"],
+    ["Hydraulic ram pumps", "uses water-hammer momentum of a large low fall to lift a trickle uphill"],
+    ["Velcro burr hook arrays", "replaces precision fasteners with thousands of sloppy micro-hooks that average out"],
+    ["River oxbow cutoffs", "abandons overly long meandering loops when floodwater carves a direct shortcut"],
+    ["Sieve of Eratosthenes", "finds structure not by testing candidates directly, but by crossing out multiples"],
+    ["Cathedral flying buttresses", "redirects outward roof thrust down external stone ribs so walls can be glass"],
+    ["Pneumatic tube networks", "shoots physical capsules through pressure differentials with simple diverter gates"],
+    ["Kilonova neutron capture", "forges heavy elements in milliseconds during extreme high-density collisions"],
+    ["Cast-iron seasoning polymer", "bakes thin oil layers into a self-renewing hydrophobic carbon matrix"],
+    ["Centrifugal governor flyballs", "uses spinning weight radius to automatically throttle intake under load"],
+    ["Fountain pen capillary feeds", "balances surface tension and air-exchange fins so ink flows only on contact"],
+    ["Moth-eye antireflective cones", "uses sub-wavelength bumps to graduate refractive index and eliminate glare"],
+    ["Keyway tumbler shear lines", "aligns variable pin lengths to one hidden plane before allowing rotation"],
+    ["Silt delta distributaries", "splits one overloaded channel into fan-shaped branches when slope flattens"],
+    ["Ferrofluid magnetic spikes", "balances magnetic attraction against gravity and surface tension into sharp peaks"]
+  ];
+
+  let activeCards = [];
+  let mode = 'relay';
+
+  function dealCards() {
+    const copy = [...DECK];
+    activeCards = [];
+    for (let i = 0; i < 3; i++) {
+      const idx = Math.floor(Math.random() * copy.length);
+      activeCards.push(copy.splice(idx, 1)[0]);
+    }
+    document.getElementById('wild-grid').innerHTML = activeCards.map(([n, m]) =>
+      `<div class="wild-card"><div class="wild-name">${n}</div><div class="wild-mech">${m}</div></div>`
+    ).join('');
+  }
+  dealCards();
+
+  document.getElementById('redeal-btn').addEventListener('click', dealCards);
+
+  const apiPanel = document.getElementById('api-panel');
+  const runAutoBtn = document.getElementById('run-auto-btn');
+  const relayBtn = document.getElementById('mode-relay-btn');
+  const autoBtn = document.getElementById('mode-auto-btn');
+
+  function setMode(m) {
+    mode = m;
+    relayBtn.classList.toggle('active', m === 'relay');
+    autoBtn.classList.toggle('active', m === 'auto');
+    apiPanel.classList.toggle('hidden', m !== 'auto');
+    runAutoBtn.classList.toggle('hidden', m !== 'auto');
+  }
+  relayBtn.addEventListener('click', () => setMode('relay'));
+  autoBtn.addEventListener('click', () => setMode('auto'));
+
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    b.addEventListener('click', () => {
+      const p = b.dataset.preset;
+      if (p === 'ollama') { document.getElementById('api-url').value = 'http://localhost:11434/v1'; document.getElementById('api-model').value = 'llama3.2'; }
+      if (p === 'lmstudio') { document.getElementById('api-url').value = 'http://localhost:1234/v1'; document.getElementById('api-model').value = 'local-model'; }
+      if (p === 'openrouter') { document.getElementById('api-url').value = 'https://openrouter.ai/api/v1'; document.getElementById('api-model').value = 'google/gemini-2.5-flash'; }
+    });
+  });
+
+  function s2Prompts() {
+    const seed = document.getElementById('seed-input').value.trim() || 'your topic';
+    return [
+      "You are Stage 2 (Cognitive Overload) of a 4-stage discovery engine. Saturate working memory with obscure mechanics, edge cases, hidden assumptions, and failure modes. CRITICAL RULE: DO NOT propose solutions yet. Pure tension only.",
+      `SEED: "${seed}"\n\nList:\n1. The 5 sharpest hidden friction points or failure modes.\n2. The unspoken assumptions everyone makes.\n3. The core trade-off that makes this genuinely hard.\nNO solutions yet — just overload the problem.`
+    ];
+  }
+  function s3Prompts() {
+    const seed = document.getElementById('seed-input').value.trim() || 'your topic';
+    const s2 = document.getElementById('s2-out').value.trim() || '<PASTE STAGE 2 OUTPUT HERE>';
+    const cardsTxt = activeCards.map(([n, m]) => `- **${n}**: ${m}`).join('\n');
+    return [
+      "You are Stage 3 (Unfiltered REM Dream). Drop cautious engineering filters. Force concrete mechanical collisions between the overloaded seed and the unrelated domains using (+) to fuse mechanisms and (!=) to invert assumptions.",
+      `OVERLOADED SEED: "${seed}"\n\nSATURATION NOTES:\n${s2.slice(0, 3000)}\n\nEXTERNALLY DEALT UNRELATED DOMAINS:\n${cardsTxt}\n\nGenerate 3–4 vivid dream collisions:\n- Formula: [Seed Mechanic] + [Wild Domain Mechanic] != [Flipped Assumption]\n- What happens mechanically if you actually mash them together.`
+    ];
+  }
+  function s4Prompts() {
+    const seed = document.getElementById('seed-input').value.trim() || 'your topic';
+    const s3 = document.getElementById('s3-out').value.trim() || '<PASTE STAGE 3 DREAM OUTPUT HERE>';
+    return [
+      "You are Stage 4 (Sober Waking Auditor) — a ruthless senior engineer with ZERO attachment to dream metaphors. Throw away 80-90% of fluff. Translate any surviving idea into real engineering terms, list real failure modes, and reject everything if nothing holds up.",
+      `ORIGINAL SEED: "${seed}"\n\nRAW DREAM FRAGMENTS:\n${s3.slice(0, 3500)}\n\n1. KILL LIST: Which ideas are pure fluff and why?\n2. SURVIVOR (if any): Strip the metaphor — what is the real mechanism?\n3. REAL CAVEATS: Where does it break?\n4. CONCRETE TEST: How to prototype & benchmark in <1 hour?`
+    ];
+  }
+
+  async function copyText(btn, txt) {
+    try { await navigator.clipboard.writeText(txt); } catch {}
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 1300);
+  }
+  document.getElementById('copy-s2-btn').addEventListener('click', (e) => { const [s, u] = s2Prompts(); copyText(e.target, s + '\n\n' + u); });
+  document.getElementById('copy-s3-btn').addEventListener('click', (e) => { const [s, u] = s3Prompts(); copyText(e.target, s + '\n\n' + u); });
+  document.getElementById('copy-s4-btn').addEventListener('click', (e) => { const [s, u] = s4Prompts(); copyText(e.target, s + '\n\n' + u); });
+
+  async function callApi(sys, usr, temp) {
+    const base = document.getElementById('api-url').value.trim().replace(/\/+$/, '');
+    const model = document.getElementById('api-model').value.trim();
+    const key = document.getElementById('api-key').value.trim();
+    const headers = { 'Content-Type': 'application/json' };
+    if (key) headers['Authorization'] = 'Bearer ' + key;
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ model, temperature: temp, max_tokens: 900, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }] })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()).slice(0, 200));
+    const data = await res.json();
+    return data.choices[0].message.content.trim();
+  }
+
+  runAutoBtn.addEventListener('click', async () => {
+    const st = document.getElementById('auto-status');
+    st.classList.remove('hidden');
+    runAutoBtn.disabled = true;
+    try {
+      st.textContent = '>>> Running Stage 2: Cognitive Overload (temp=0.40)...';
+      const [s2s, s2u] = s2Prompts();
+      document.getElementById('s2-out').value = await callApi(s2s, s2u, 0.40);
+
+      st.textContent = '>>> Running Stage 3: Unfiltered REM Dream (temp=1.05)...';
+      const [s3s, s3u] = s3Prompts();
+      document.getElementById('s3-out').value = await callApi(s3s, s3u, 1.05);
+
+      st.textContent = '>>> Running Stage 4: Sober Waking Audit (temp=0.25, fresh context)...';
+      const [s4s, s4u] = s4Prompts();
+      document.getElementById('s4-out').value = await callApi(s4s, s4u, 0.25);
+
+      st.textContent = '✓ All 4 stages complete! Export Markdown to save.';
+    } catch (err) {
+      st.textContent = '✖ Error: ' + err.message;
+    } finally {
+      runAutoBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('export-md-btn').addEventListener('click', () => {
+    const seed = document.getElementById('seed-input').value.trim() || 'dream';
+    const md = `# Dream Forge Log — ${seed}\n\n## Wild Cards\n` +
+      activeCards.map(([n, m]) => `- **${n}**: ${m}`).join('\n') +
+      `\n\n## Stage 2 — Overload\n\n${document.getElementById('s2-out').value}\n\n` +
+      `## Stage 3 — REM Dream\n\n${document.getElementById('s3-out').value}\n\n` +
+      `## Stage 4 — Waking Audit\n\n${document.getElementById('s4-out').value}\n`;
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dream_' + seed.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 28) + '.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+</script>
+</body>
+</html>
